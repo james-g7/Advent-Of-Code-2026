@@ -1,0 +1,71 @@
+# golangci-lint configuration (v2 format), pinned to v2.15.0 in CI.
+#
+# Every linter, check and rule below names the section of the Google Go Style
+# Guide it enforces, as page#section relative to
+# https://google.github.io/styleguide/go/ (for example decisions#error-strings).
+#
+# Linters the guide does not ask for, or contradicts, are left out: for
+# example lll (the guide sets no line-length limit), gofumpt, wsl and
+# varnamelen. govet is left out because `go vet` runs as its own step.
+version: "2"
+
+linters:
+  default: none
+  enable:
+    # Handle errors: decisions#handle-errors
+    - errcheck
+    # Checks chosen under settings.staticcheck below.
+    - staticcheck
+    # Rules chosen under settings.revive below.
+    - revive
+
+  settings:
+    staticcheck:
+      checks:
+        # Simpler equivalents for longer code: guide#simplicity
+        - "S*"
+        # Package comment present and well formed: decisions#package-comments
+        - ST1000
+        # No dot imports: decisions#import-dot-import-
+        - ST1001
+        # MixedCaps names and initialisms: guide#mixedcaps,
+        # decisions#initialisms, decisions#underscores
+        - ST1003
+        # Error strings are lowercase with no final punctuation:
+        # decisions#error-strings
+        - ST1005
+        # Short, consistent receiver names (never self or this):
+        # decisions#receiver-names
+        - ST1006
+        - ST1016
+        # error is the last result: decisions#returning-errors
+        - ST1008
+        # Doc comments start with the name they describe:
+        # decisions#doc-comments
+        - ST1020
+        - ST1021
+        - ST1022
+
+    revive:
+      rules:
+        # Every exported name has a doc comment: decisions#doc-comments
+        - name: exported
+        # Handle the error case first and return, with no else:
+        # decisions#indent-error-flow
+        - name: indent-error-flow
+        # Blank imports only in main packages and tests:
+        # decisions#import-blank-import-_
+        - name: blank-imports
+        # context.Context is the first parameter: decisions#contexts
+        - name: context-as-argument
+        # any rather than interface{}: decisions#use-any
+        - name: use-any
+
+formatters:
+  enable:
+    # gofmt output is the only accepted formatting: guide#formatting
+    - gofmt
+    # Imports in two groups, standard library first: decisions#import-grouping.
+    # local-prefixes is not set, because the guide puts this module's own
+    # packages in the same group as other non-standard packages.
+    - goimports
