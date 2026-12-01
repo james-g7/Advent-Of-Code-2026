@@ -1,0 +1,3 @@
+# Tools for linting the Python code. Install with:
+#   python -m pip install -r requirements-dev.txt
+pylint==4.1.5
