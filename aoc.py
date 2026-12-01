@@ -33,6 +33,9 @@ BENCH_RUNS = 5  # Timed runs per benchmark, after one warm-up run.
 SECRET_LIMIT = 48 * 1024  # GitHub's size limit for one secret, in bytes.
 ON_WINDOWS = sys.platform == "win32"
 EXE = ".exe" if ON_WINDOWS else ""  # Suffix of programs we build or call.
+# The virtual environment from README.md, used for pylint when it exists.
+VENV_PYTHON = ROOT / ".venv" / ("Scripts" if ON_WINDOWS else "bin") / (
+    "python" + EXE)
 
 # Tests in every language print "missing inputs/dayNN/example.txt" when they
 # skip for that reason (C prints the full path).
@@ -358,13 +361,19 @@ def lint_go() -> None:
 def lint_python() -> None:
     """Runs pylint with Google's configuration, as CI does.
 
+    If the Python running this script has no pylint, the repository's .venv
+    is used instead, so it works without activating the environment first.
+
     Raises:
         AocError: If pylint is missing or reports a problem.
     """
+    python = sys.executable
     if importlib.util.find_spec("pylint") is None:
-        raise AocError("pylint is not installed. Run: "
-                       "python -m pip install -r requirements-dev.txt")
-    run([sys.executable, "-m", "pylint", "--rcfile=pylintrc", "--recursive=y",
+        if not VENV_PYTHON.exists():
+            raise AocError("pylint is not installed. Create .venv as in "
+                           "'Prerequisites' in README.md.")
+        python = str(VENV_PYTHON)
+    run([python, "-m", "pylint", "--rcfile=pylintrc", "--recursive=y",
          "aoc.py", "python"])
 
 
