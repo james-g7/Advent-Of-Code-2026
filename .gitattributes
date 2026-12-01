@@ -1,0 +1,2 @@
+# Check every text file out with LF endings, including on Windows.
+* text=auto eol=lf

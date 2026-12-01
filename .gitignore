@@ -1,0 +1,15 @@
+# Puzzle inputs and examples are never committed, because Advent of Code asks
+# people not to publish them. They belong in inputs/dayNN/; the two file
+# patterns catch any that end up somewhere else.
+inputs/
+input.txt
+example*.txt
+
+# Build output
+build/
+cmake-build-*/
+
+# Editors and Python tooling
+.idea/
+__pycache__/
+.venv/
