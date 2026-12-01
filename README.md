@@ -21,20 +21,20 @@ My own solutions to [Advent of Code 2026](https://adventofcode.com/2026), writte
 
 ## Progress
 
-| Day | Language | Stars | Notes |
-|----:|----------|-------|-------|
-| 1 | | | |
-| 2 | | | |
-| 3 | | | |
-| 4 | | | |
-| 5 | | | |
-| 6 | | | |
-| 7 | | | |
-| 8 | | | |
-| 9 | | | |
-| 10 | | | |
-| 11 | | | |
-| 12 | | | |
+| Day | Language | Stars | Notes                           |
+|----:|----------|-------|---------------------------------|
+| 1 | C        | 1     | Basic implementation for part 1 |
+| 2 |          |       |                                 |
+| 3 |          |       |                                 |
+| 4 |          |       |                                 |
+| 5 |          |       |                                 |
+| 6 |          |       |                                 |
+| 7 |          |       |                                 |
+| 8 |          |       |                                 |
+| 9 |          |       |                                 |
+| 10 |          |       |                                 |
+| 11 |          |       |                                 |
+| 12 |          |       |                                 |
 
 ## Benchmarks
 
@@ -74,6 +74,8 @@ Template for a write-up. Copy it above this comment and fill it in.
   .venv\Scripts\Activate.ps1    # on Linux or macOS: source .venv/bin/activate
   python -m pip install -r requirements-dev.txt
   ```
+
+  After that, `python aoc.py lint` finds pylint in `.venv` by itself, so the environment does not need to be active.
 
 - **Go 1.27.4**, the version in [`go/go.mod`](go/go.mod). Go 1.21 or later downloads it automatically the first time it runs in `go/`.
 - **[golangci-lint v2.15.0](https://github.com/golangci/golangci-lint/releases/tag/v2.15.0)**, the version CI pins, on `PATH`.
