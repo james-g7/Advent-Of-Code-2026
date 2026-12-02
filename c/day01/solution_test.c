@@ -7,7 +7,7 @@
  * has its own example, change its file name below to example2.txt.
  */
 static const int64_t expected_part1 = 186276;
-static const int64_t expected_part2 = AOC_TODO;
+static const int64_t expected_part2 = 193050;
 
 int main(void) {
     int part1_result = aoc_check_example("Part 1", part1,

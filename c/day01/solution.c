@@ -61,6 +61,53 @@ int64_t part1(const char *input) {
 }
 
 int64_t part2(const char *input) {
-    (void)input; /* TODO: Remove this line once part 2 uses its input. */
-    return 0;
+    uint64_t size = 3;
+    uint_least64_t *counts = calloc(size, sizeof(uint_least64_t));
+
+    uint64_t number;
+    int consumed;
+    while (sscanf(input, "%" SCNu64 "%n", &number, &consumed) == 1) {
+        input += consumed;
+        // Need to allocate more memory
+        if (number >= size) {
+            while (size < number) {
+                if (double_array(&counts, &size) == 1) {
+                    return 1;
+                }
+            }
+        }
+        counts[number - 1]++;
+    }
+
+    // Fill out top 3
+    uint_least16_t top_counts[] = {0, 1, 2};
+    uint_fast8_t filled = 0;
+    for (uint_fast64_t i = 0; i < size; i++) {
+        if (filled == 3) {
+            break;
+        }
+        if (counts[i] > 0) {
+            top_counts[filled] = i;
+            filled++;
+        }
+    }
+    for (uint_fast64_t i = 0; i < size; i++) {
+        for (int_fast64_t j = 0; j < 3; j++) {
+            if (counts[i] < counts[top_counts[j]] && counts[i] > 0) {
+                const uint_least64_t replaced = top_counts[j];
+                top_counts[j] = i;
+                if (j == 0) {
+                    top_counts[2] = top_counts[1];
+                    top_counts[1] = replaced;
+                }
+                if (j == 1) {
+                    top_counts[2] = replaced;
+                }
+                break;
+            }
+        }
+    }
+
+    free(counts);
+    return (top_counts[0] + 1) * (top_counts[1] + 1) * (top_counts[2] + 1);
 }
