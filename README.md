@@ -24,7 +24,7 @@ My own solutions to [Advent of Code 2026](https://adventofcode.com/2026), writte
 | Day | Language | Stars | Notes                          |
 |----:|----------|-------|--------------------------------|
 | 1 | C        | 2     |  |
-| 2 | C        | 1     |                                |
+| 2 | C        | 2     |                                |
 | 3 |          |       |                                |
 | 4 |          |       |                                |
 | 5 |          |       |                                |
