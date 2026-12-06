@@ -1,35 +1,28 @@
-"""Builds, runs, tests, lints and benchmarks my Advent of Code 2026 solutions.
+"""Builds, runs, tests and lints my Advent of Code 2026 solutions.
 
-One entry point for C, Go and Python, so the same commands work in
-PowerShell, bash and CI. Run `python aoc.py --help` to list them.
+One entry point for C and Python, so the same commands work in PowerShell,
+bash and CI. Run `python aoc.py --help` to list them.
 """
 
 import argparse
 import base64
-import importlib
 import importlib.util
 import io
-import os
 import pathlib
-import platform
 import re
 import shutil
-import statistics
 import subprocess
 import sys
 import tarfile
-import time
 from collections.abc import Callable
 from typing import Any
 
 ROOT = pathlib.Path(__file__).resolve().parent
 INPUTS = ROOT / "inputs"
 C_BUILD = ROOT / "c" / "build"
-GO_DIR = ROOT / "go"
 PYTHON_DIR = ROOT / "python"
-LANGUAGES = ("c", "go", "python")
+LANGUAGES = ("c", "python")
 DAYS = range(1, 13)  # The 2026 calendar has 12 days.
-BENCH_RUNS = 5  # Timed runs per benchmark, after one warm-up run.
 SECRET_LIMIT = 48 * 1024  # GitHub's size limit for one secret, in bytes.
 ON_WINDOWS = sys.platform == "win32"
 EXE = ".exe" if ON_WINDOWS else ""  # Suffix of programs we build or call.
@@ -40,11 +33,6 @@ VENV_PYTHON = ROOT / ".venv" / ("Scripts" if ON_WINDOWS else "bin") / (
 # Tests in every language print "missing inputs/dayNN/example.txt" when they
 # skip for that reason (C prints the full path).
 MISSING_EXAMPLE = re.compile(r"missing .*inputs[/\\]day\d+[/\\]example\d*\.txt")
-# A result line from `go test -bench`, such as
-# "BenchmarkPart2Concurrent-16   100   12345678 ns/op".
-GO_BENCHMARK = re.compile(
-    r"^(BenchmarkPart\d(?:Concurrent)?)(?:-\d+)?\s+\d+\s+([\d.]+) ns/op",
-    re.MULTILINE)
 PUZZLE_FILE = re.compile(r"(^|/)(input|example\d*)\.txt$")
 
 
@@ -68,7 +56,7 @@ def require_day(lang: str, day: int) -> None:
     """Checks that a language already has a folder for the day.
 
     Args:
-        lang: "c", "go" or "python".
+        lang: "c" or "python".
         day: The puzzle day.
 
     Raises:
@@ -218,8 +206,6 @@ def cmd_run(args: argparse.Namespace) -> None:
     if args.lang == "c":
         build_c(folder)
         run([str(C_BUILD / "bin" / f"{folder}{EXE}"), str(input_file)])
-    elif args.lang == "go":
-        run(["go", "run", f"./{folder}", str(input_file)], GO_DIR)
     else:
         run([sys.executable, "-m", f"{folder}.solution", str(input_file)],
             PYTHON_DIR)
@@ -232,7 +218,7 @@ def test_command(lang: str,
     Each runner is verbose, so skip reasons appear in the output.
 
     Args:
-        lang: "c", "go" or "python".
+        lang: "c" or "python".
         day: Only test this day, or None for everything.
 
     Returns:
@@ -245,16 +231,6 @@ def test_command(lang: str,
         if folder:
             command += ["--tests-regex", f"^{folder}$"]
         return command, ROOT
-    if lang == "go":
-        # The race detector needs cgo, which needs a C compiler.
-        race = capture(["go", "env", "CGO_ENABLED"], GO_DIR) == "1"
-        if not race:
-            print("note: cgo is off, so Go tests run without -race.")
-        # -count=1 turns off Go's test cache, which can keep reporting a
-        # skip after the missing example file has been added.
-        command = ["go", "test", "-v", "-count=1"]
-        command += ["-race"] if race else []
-        return command + [f"./{folder}" if folder else "./..."], GO_DIR
     return [sys.executable, "-m", "unittest", "discover", "-v",
             "-s", folder or ".", "-t", ".", "-p", "*_test.py"], PYTHON_DIR
 
@@ -341,23 +317,6 @@ def lint_files() -> None:
     print("Files are tidy, and no puzzle inputs are tracked.")
 
 
-def lint_go() -> None:
-    """Runs gofmt, go vet and golangci-lint, as CI does.
-
-    Raises:
-        AocError: If any of them reports a problem.
-    """
-    # Use the gofmt that belongs to the Go version in go.mod.
-    goroot = capture(["go", "env", "GOROOT"], GO_DIR)
-    gofmt = pathlib.Path(goroot, "bin", f"gofmt{EXE}")
-    print("$ gofmt -l .", flush=True)
-    unformatted = capture([str(gofmt), "-l", "."], GO_DIR)
-    if unformatted:
-        raise AocError(f"gofmt would change: {unformatted}")
-    run(["go", "vet", "./..."], GO_DIR)
-    run(["golangci-lint", "run", "./..."], GO_DIR)
-
-
 def lint_python() -> None:
     """Runs pylint with Google's configuration, as CI does.
 
@@ -377,8 +336,7 @@ def lint_python() -> None:
          "aoc.py", "python"])
 
 
-LINTERS = {"files": lint_files, "c": build_c, "go": lint_go,
-           "python": lint_python}
+LINTERS = {"files": lint_files, "c": build_c, "python": lint_python}
 
 
 def cmd_lint(args: argparse.Namespace) -> None:
@@ -401,108 +359,6 @@ def cmd_lint(args: argparse.Namespace) -> None:
             failed.append(target)
     if failed:
         raise AocError("lint failed for: " + ", ".join(failed))
-
-
-def format_duration(nanoseconds: float) -> str:
-    """Formats a duration to three significant figures.
-
-    Args:
-        nanoseconds: The duration.
-
-    Returns:
-        The duration in the largest fitting unit, such as "12.3 ms".
-    """
-    for unit, size in (("s", 1e9), ("ms", 1e6), ("µs", 1e3)):
-        if nanoseconds >= size:
-            return f"{nanoseconds / size:.3g} {unit}"
-    return f"{nanoseconds:.3g} ns"
-
-
-def go_benchmarks(folder: str) -> tuple[dict[str, list[float]], str]:
-    """Runs a day's Go benchmarks (BenchmarkPart1, BenchmarkPart2Concurrent...).
-
-    Args:
-        folder: The day's folder name, such as "day07".
-
-    Returns:
-        The ns/op samples for each benchmark in run order, and the CPU name
-        that `go test` reports.
-    """
-    command = ["go", "test", "-run", "^$", "-bench", "^BenchmarkPart",
-               "-count", str(BENCH_RUNS + 1), f"./{folder}"]
-    print("$", " ".join(command), flush=True)
-    output = capture(command, GO_DIR)
-    samples = {}
-    for name, nanoseconds in GO_BENCHMARK.findall(output):
-        samples.setdefault(name, []).append(float(nanoseconds))
-    cpu = re.search(r"^cpu: (.+)$", output, re.MULTILINE)
-    return samples, cpu.group(1).strip() if cpu else platform.processor()
-
-
-def time_python(folder: str, part: str, text: str) -> float:
-    """Times one Python part in-process, so start-up is not counted.
-
-    Args:
-        folder: The day's folder name, such as "day07".
-        part: "1" or "2".
-        text: The puzzle input.
-
-    Returns:
-        The median time in ns of BENCH_RUNS runs after one warm-up run.
-    """
-    module = importlib.import_module(f"{folder}.solution")
-    solve = getattr(module, f"part{part}")
-    solve(text)
-    samples = []
-    for _ in range(BENCH_RUNS):
-        start_time = time.perf_counter_ns()
-        solve(text)
-        samples.append(time.perf_counter_ns() - start_time)
-    return statistics.median(samples)
-
-
-def cmd_bench(args: argparse.Namespace) -> None:
-    """Times Python, sequential Go and concurrent Go on the real input.
-
-    Args:
-        args: The parsed command line, with day.
-
-    Raises:
-        AocError: If the input, a folder or the Go benchmarks are missing.
-    """
-    folder = day_folder(args.day)
-    input_file = INPUTS / folder / "input.txt"
-    if not input_file.exists():
-        raise AocError(f"missing inputs/{folder}/input.txt")
-    require_day("go", args.day)
-    require_day("python", args.day)
-
-    samples, cpu = go_benchmarks(folder)
-    parts = [part for part in "12"
-             if f"BenchmarkPart{part}" in samples
-             and f"BenchmarkPart{part}Concurrent" in samples]
-    if not parts:
-        raise AocError(f"go/{folder} needs BenchmarkPartN and "
-                       "BenchmarkPartNConcurrent (see README.md)")
-
-    sys.path.insert(0, str(PYTHON_DIR))
-    text = input_file.read_text(encoding="utf-8")
-    print("\nRow for the Benchmarks table in README.md:\n")
-    for part in parts:
-        python = time_python(folder, part, text)
-        # The first sample of each Go benchmark is its warm-up run.
-        sequential = statistics.median(samples[f"BenchmarkPart{part}"][1:])
-        concurrent = statistics.median(
-            samples[f"BenchmarkPart{part}Concurrent"][1:])
-        print(f"| {args.day} | {format_duration(python)} "
-              f"| {format_duration(sequential)} "
-              f"| {format_duration(concurrent)} "
-              f"| {sequential / concurrent:.2f}x | Part {part} |")
-    print(f"\nCPU: {cpu} ({os.cpu_count()} logical cores)")
-    print(f"OS: {platform.platform()}")
-    go_version = capture(["go", "env", "GOVERSION"], GO_DIR)
-    print(f"Go: {go_version}, Python: {platform.python_version()}")
-    print(f"Each time is the median of {BENCH_RUNS} runs after a warm-up run.")
 
 
 def anonymise(info: tarfile.TarInfo) -> tarfile.TarInfo:
@@ -598,10 +454,6 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     lint = add_command("lint", cmd_lint, "run the checks CI runs")
     lint.add_argument("target", nargs="?", choices=tuple(LINTERS),
                       help="'files' is the built-in file check")
-
-    bench = add_command("bench", cmd_bench,
-                        "time Python and Go on a day's real input")
-    bench.add_argument("day", **day_options)
 
     add_command("upload-examples", cmd_upload_examples,
                 "store the example files in the AOC_EXAMPLES secret")

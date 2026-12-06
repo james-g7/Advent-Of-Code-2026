@@ -27,7 +27,7 @@ The steps for one day in C. `N` is the day number and `NN` is the same number wi
 
 - [ ] Build everything and run every C test: `python aoc.py test c`. Warnings are errors, so this also covers `python aoc.py lint c`.
 - [ ] Check line endings and that no inputs are tracked: `python aoc.py lint files`.
-- [ ] Fill in the day's row in the Progress table in the [README](../README.md): `C`, the stars and any notes.
+- [ ] Fill in the day's row in the Progress table in the [README](../README.md): `C`, the stars, and the time and memory complexity.
 - [ ] Optional: add a write-up, copying the template from the comment under Write-ups in the [README](../README.md).
 - [ ] Store the examples for CI: `python aoc.py upload-examples`.
 - [ ] Commit `c/dayNN/` and `README.md`, then push.
