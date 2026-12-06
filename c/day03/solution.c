@@ -31,11 +31,11 @@ int64_t part1(const char *input) {
                     const uint_fast64_t side_len = top_right - top_left + 1;
                     const uint_fast64_t bottom_row = (side_len - 1) * (grid_width + 1);
                     const uint_fast64_t bottom_left = top_left + bottom_row;
-                    const uint_fast64_t bottom_right = top_right + side_len;
+                    const uint_fast64_t bottom_right = top_right + bottom_row;
                     if (bottom_left > max_index || bottom_right > max_index) {
                         continue;
                     }
-                    if (input[bottom_left] == '#' || input[bottom_right] == '#') {
+                    if (input[bottom_left] == '#' && input[bottom_right] == '#') {
                         total_squares++;
                     }
                 }
