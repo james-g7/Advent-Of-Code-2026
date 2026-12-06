@@ -14,17 +14,6 @@ from shared import inputs
 
 DAY = 3
 
-
-def squares_a(x: int, y: int, board_side: int, text: str) -> int:
-    total = 0
-    for i in range(x + 1, board_side):
-        if text[i] == '#':
-            if text[y + (board_side + 1)  * (i-x)] == text[y + (board_side + 1)  * (i-x) + x] == '#':
-                total = total + 1
-    return total
-
-
-
 def part1(text: str) -> int:
     """Solves part 1.
 
@@ -34,34 +23,36 @@ def part1(text: str) -> int:
     Returns:
         The answer to part 1.
     """
-    grid_width = 0;
+    grid_width = 0
     for i in range(len(text)):
-        if (text[i] == '\n'):
+        if text[i] == "\n":
             break
-        else:
-            grid_width = grid_width + 1
+        grid_width = grid_width + 1
 
     total = 0
     max_grid_index = (grid_width + 1) * grid_width - 2
     for pos in range(1, max_grid_index + 1 + 1):
         x = pos % (grid_width + 1)
-        # Can skip the last row (0) as it will be `\n` and the second last `grid_width` as the top left corner can't be in the last valid row
+        # Can skip the last row (0) as it will be `\n` and the second last
+        # `grid_width` as the top left corner can't be in the last valid row
         if (x == grid_width) or (x == 0):
             continue
         index = pos - 1 # Convert back to the actual indexes
-        if text[index] == '#':
+        if text[index] == "#":
             top_left = index
-            max_top_row = (index//(grid_width+1))*(grid_width+1)+grid_width-1 # Last valid square on row
+            # Last valid square on row
+            max_top_row = (index//(grid_width+1))*(grid_width+1)+grid_width-1
             for j in range(index + 1, max_top_row+1):
-                if text[j] == '#':
+                if text[j] == "#":
                     top_right = j
                     side_len = (j-index) + 1
                     bottom_row = (side_len - 1) * (grid_width + 1)
-                    bottom_left = index + bottom_row
-                    bottom_right = j + bottom_row
-                    if bottom_left > max_grid_index or bottom_right > max_grid_index:
+                    bottom_left = top_left + bottom_row
+                    bottom_right = top_right + bottom_row
+                    if (bottom_left > max_grid_index
+                            or bottom_right > max_grid_index):
                         continue
-                    if text[bottom_left] == text[bottom_right] == '#':
+                    if text[bottom_left] == text[bottom_right] == "#":
                         total = total + 1
     return total
 
