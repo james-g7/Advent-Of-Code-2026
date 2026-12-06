@@ -34,26 +34,32 @@ def part1(text: str) -> int:
     Returns:
         The answer to part 1.
     """
-    side_len = 0;
+    grid_width = 0;
     for i in range(len(text)):
         if (text[i] == '\n'):
             break
         else:
-            side_len = side_len + 1
+            grid_width = grid_width + 1
 
     total = 0
-    for pos in range(1, len(text) - side_len - 1):
-        if (pos % (side_len + 1) == side_len) or (pos % (side_len + 1) == 0):
+    max_grid_index = (grid_width + 1) * grid_width - 2
+    for pos in range(1, max_grid_index + 1 + 1):
+        x = pos % (grid_width + 1)
+        # Can skip the last row (0) as it will be `\n` and the second last `grid_width` as the top left corner can't be in the last valid row
+        if (x == grid_width) or (x == 0):
             continue
-        index = pos - 1
+        index = pos - 1 # Convert back to the actual indexes
         if text[index] == '#':
-            max_top_row = (index//(side_len+1))*(side_len+1)+side_len-1
+            top_left = index
+            max_top_row = (index//(grid_width+1))*(grid_width+1)+grid_width-1 # Last valid square on row
             for j in range(index + 1, max_top_row+1):
                 if text[j] == '#':
-                    bottom_row = (j - index) * (side_len + 1)
+                    top_right = j
+                    side_len = (j-index) + 1
+                    bottom_row = (side_len - 1) * (grid_width + 1)
                     bottom_left = index + bottom_row
                     bottom_right = j + bottom_row
-                    if bottom_right >= ((side_len+1)*side_len)-1 or bottom_left >= ((side_len+1)*side_len):
+                    if bottom_left > max_grid_index or bottom_right > max_grid_index:
                         continue
                     if text[bottom_left] == text[bottom_right] == '#':
                         total = total + 1
