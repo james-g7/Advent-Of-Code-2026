@@ -21,20 +21,22 @@ My own solutions to [Advent of Code 2026](https://adventofcode.com/2026), writte
 
 ## Progress
 
-| Day | Language    | Stars | Notes                          |
-|----:|-------------|-------|--------------------------------|
-| 1 | C           | 2     |  |
-| 2 | C           | 2     |                                |
-| 3 | Python -> C | 1     |                                |
-| 4 |             |       |                                |
-| 5 |             |       |                                |
-| 6 |             |       |                                |
-| 7 |             |       |                                |
-| 8 |             |       |                                |
-| 9 |             |       |                                |
-| 10 |             |       |                                |
-| 11 |             |       |                                |
-| 12 |             |       |                                |
+| Day | Language    | Stars | Time     | Memory |
+|----:|-------------|-------|----------|--------|
+| 1 | C           | 2     | O(n + m) | O(m)   |
+| 2 | C           | 2     | O(n)     | O(1)   |
+| 3 | Python -> C | 1     | O(w^3)   | O(1)   |
+| 4 |             |       |          |        |
+| 5 |             |       |          |        |
+| 6 |             |       |          |        |
+| 7 |             |       |          |        |
+| 8 |             |       |          |        |
+| 9 |             |       |          |        |
+| 10 |             |       |          |        |
+| 11 |             |       |          |        |
+| 12 |             |       |          |        |
+
+n is the size of the input, m the largest number in it and w the side of a square grid. Memory is what a solution uses beyond the input text itself.
 
 ## Benchmarks
 

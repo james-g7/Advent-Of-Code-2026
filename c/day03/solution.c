@@ -6,7 +6,8 @@
 
 int64_t part1(const char *input) {
     uint_fast64_t grid_width = 0;
-    for (uint_fast64_t i = 0; i < strlen(input); i++) {
+    const uint_fast64_t  str_len = strlen(input);
+    for (uint_fast64_t i = 0; i < str_len; i++) {
         if (input[i] == '\n') {
             break;
         }
